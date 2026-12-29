@@ -26667,6 +26667,14 @@ fn drained(drain: crate::present_queue::DrainOutcome, frame: u64, size: Option<(
 #[cfg(test)]
 #[test]
 fn a_lost_window_and_deferred_resizes_reach_the_real_writer_only_while_the_cap_is_off() {
+    crate::slfg::tests::isolated_writer_test(
+        concat!(module_path!(), "::a_lost_window_and_deferred_resizes_reach_the_real_writer_only_while_the_cap_is_off"),
+        check_window_writer,
+    );
+}
+
+#[cfg(test)]
+fn check_window_writer() {
     use crate::present_queue::DrainOutcome::TimedOut;
     let _one = crate::pacing::testing::TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     crate::pacing::testing::reset();
