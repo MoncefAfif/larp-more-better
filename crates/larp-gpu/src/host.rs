@@ -1803,8 +1803,18 @@ mod retire_together_tests {
         true
     }
 
+    // Retirement waits on process-wide submission counters. No unrelated
+    // lists should hold these objects past the end of the tested scope.
     #[test]
     fn a_pass_holds_its_objects_until_the_outermost_scope_ends() {
+        crate::cardmem::isolated_gpu_test(
+            concat!(module_path!(), "::a_pass_holds_its_objects_until_the_outermost_scope_ends"),
+            None,
+            check_outermost_scope,
+        );
+    }
+
+    fn check_outermost_scope() {
         let (inner, outer) = retire_together(|| {
             let inner = retire_together(|| vec![retired(), retired()]);
             let elsewhere = std::thread::spawn(retired).join().unwrap();
@@ -1819,6 +1829,14 @@ mod retire_together_tests {
 
     #[test]
     fn a_pass_that_unwinds_still_retires_what_it_held() {
+        crate::cardmem::isolated_gpu_test(
+            concat!(module_path!(), "::a_pass_that_unwinds_still_retires_what_it_held"),
+            None,
+            check_unwinding_scope,
+        );
+    }
+
+    fn check_unwinding_scope() {
         let seen = Mutex::new(None);
         let unwound = std::panic::catch_unwind(|| {
             retire_together(|| {
