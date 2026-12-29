@@ -2767,7 +2767,12 @@ pub(crate) mod worker_events {
                     let out = cmd.output().unwrap();
                     let stdout = String::from_utf8_lossy(&out.stdout);
                     assert!(out.status.success() && stdout.contains("1 passed"), "arm={arm} wide={wide_spin} out={out:?}");
-                    let line = stdout.lines().find(|l| l.starts_with("futex_v2_stress ")).unwrap().to_string();
+                    // Single-threaded libtest can prefix the first line with the test name.
+                    let line = stdout
+                        .lines()
+                        .find_map(|line| line.find("futex_v2_stress arm=").map(|i| &line[i..]))
+                        .expect("missing futex stress metrics")
+                        .to_owned();
                     println!("{line}");
                     lines.push(line);
                 }
